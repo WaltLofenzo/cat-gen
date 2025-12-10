@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Cartoon Generator</title>
+    
+    <!-- Import Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Import Google Font (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Apply the Inter font family */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom class for the image fade-in */
+        .image-fade-in {
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .image-loading {
+            opacity: 0;
+        }
+
+        /* Active tab styling */
+        .tab-active {
+            border-bottom: 3px solid #4f46e5; /* indigo-600 */
+            color: #1f2937; /* gray-800 */
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Application Card -->
+    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-1">The Ultimate Cartoon Generator (AI)</h1>
+            <p id="subTitle" class="text-gray-500 transition-opacity duration-300">Generate a unique pet using AI!</p>
+        </div>
+
+        <!-- Tab Selector (Four Cartoon Styles) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 border-b border-gray-200 mb-6 text-sm md:text-base">
+            <button data-view="cartoon-cat" class="tab-button tab-active py-3 text-center text-gray-500 hover:text-gray-800 transition duration-150 rounded-t-lg">
+                <span>Cartoon Cats (AI)</span>
+            </button>
+            <button data-view="cartoon-dog" class="tab-button py-3 text-center text-gray-500 hover:text-gray-800 transition duration-150 rounded-t-lg">
+                <span>Cartoon Dogs (AI)</span>
+            </button>
+            <button data-view="cartoon-bird" class="tab-button py-3 text-center text-gray-500 hover:text-gray-800 transition duration-150 rounded-t-lg">
+                <span>Cartoon Birds (AI)</span>
+            </button>
+            <button data-view="cartoon-rabbit" class="tab-button py-3 text-center text-gray-500 hover:text-gray-800 transition duration-150 rounded-t-lg">
+                <span>Cartoon Rabbits (AI)</span>
+            </button>
+        </div>
+
+        <!-- Emotion Selector (Only visible for Cartoon Cat) -->
+        <div id="emotionSelector" class="hidden mb-6 p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Choose the Cat's Emotion:</label>
+            <div class="flex flex-wrap gap-3">
+                
+                <input type="radio" id="emotion-happy" name="cat-emotion" value="happy" checked class="hidden peer">
+                <label for="emotion-happy" class="px-4 py-2 text-sm font-semibold rounded-full cursor-pointer transition duration-150 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-md border border-indigo-300 text-indigo-700 bg-white hover:bg-indigo-100">
+                    Happy 😄
+                </label>
+
+                <input type="radio" id="emotion-sad" name="cat-emotion" value="sad" class="hidden peer">
+                <label for="emotion-sad" class="px-4 py-2 text-sm font-semibold rounded-full cursor-pointer transition duration-150 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-md border border-indigo-300 text-indigo-700 bg-white hover:bg-indigo-100">
+                    Sad 😢
+                </label>
+
+                <input type="radio" id="emotion-confused" name="cat-emotion" value="confused" class="hidden peer">
+                <label for="emotion-confused" class="px-4 py-2 text-sm font-semibold rounded-full cursor-pointer transition duration-150 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-md border border-indigo-300 text-indigo-700 bg-white hover:bg-indigo-100">
+                    Confused 😕
+                </label>
+            </div>
+        </div>
+
+        <!-- Content Area (Shared structure) -->
+        <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative mb-6 shadow-inner">
+            
+            <!-- Image Tag -->
+            <img id="mainImage" 
+                 src="https://placehold.co/600x600/e2e8f0/94a3b8?text=Generate+a+Cartoon+Pet" 
+                 alt="Generated pet image" 
+                 class="w-full h-full object-cover image-loading">
+
+            <!-- Loading Spinner -->
+            <div id="loading" class="hidden absolute inset-0 flex items-center justify-center bg-white bg-opacity-90 transition-opacity duration-300">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-indigo-600"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="error" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-red-100 text-red-700 p-4 rounded-lg">
+                <p class="font-semibold">Oops!</p>
+                <p class="text-sm text-center" id="errorMessage"></p>
+            </div>
+        </div>
+
+        <!-- Control Button -->
+        <div>
+            <button id="generateButton" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 transition-all duration-200 ease-in-out transform hover:scale-105 active:scale-100 shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 disabled:bg-gray-400 disabled:hover:scale-100 disabled:cursor-not-allowed">
+                
+                <!-- Paw Icon SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10 3.5a1.5 1.5 0 011.31 2.155C10.6 6.8 10 8.38 10 10c0 1.62.6 3.2 1.31 4.345A1.5 1.5 0 119.34 16c-1.05-1.5-1.84-3.25-1.84-5 0-1.75.79-3.5 1.84-5A1.5 1.5 0 0110 3.5zm5.5 0a1.5 1.5 0 011.31 2.155C16.1 6.8 15.5 8.38 15.5 10c0 1.62.6 3.2 1.31 4.345A1.5 1.5 0 1114.84 16c-1.05-1.5-1.84-3.25-1.84-5 0-1.75.79-3.5 1.84-5A1.5 1.5 0 0115.5 3.5zM4.5 3.5a1.5 1.5 0 011.31 2.155C5.1 6.8 4.5 8.38 4.5 10c0 1.62.6 3.2 1.31 4.345A1.5 1.5 0 114.34 16c-1.05-1.5-1.84-3.25-1.84-5 0-1.75.79-3.5 1.84-5A1.5 1.5 0 014.5 3.5z" />
+                </svg>
+                <span id="buttonText">Generate New Cartoon Cat</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const mainImage = document.getElementById('mainImage');
+        const generateButton = document.getElementById('generateButton');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const errorMessage = document.getElementById('errorMessage');
+        const buttonText = document.getElementById('buttonText');
+        const subTitle = document.getElementById('subTitle');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const emotionSelector = document.getElementById('emotionSelector'); // New DOM element
+
+        // API Configurations (Only the AI image generation endpoint is needed)
+        const apiKey = ""; 
+        const IMAGE_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+        
+        let currentView = 'cartoon-cat'; // Default view
+
+        // --- Utility Functions ---
+
+        // Function for exponential backoff during API calls
+        async function runWithExponentialBackoff(fn, retries = 5, delay = 1000) {
+            try {
+                return await fn();
+            } catch (e) {
+                if (retries > 0 && e.message.includes('429')) {
+                    console.warn(`Rate limit detected, retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return runWithExponentialBackoff(fn, retries - 1, delay * 2);
+                }
+                throw e;
+            }
+        }
+
+        // Sets the UI into a loading state
+        function setLoadingState(isLoading) {
+            loading.classList.toggle('hidden', !isLoading);
+            generateButton.disabled = isLoading;
+            error.classList.add('hidden');
+            if (isLoading) {
+                mainImage.classList.remove('image-fade-in');
+                mainImage.classList.add('image-loading');
+            }
+        }
+
+        // Handles displaying an error message
+        function displayError(message) {
+            console.error(message);
+            errorMessage.textContent = message;
+            error.classList.remove('hidden');
+            setLoadingState(false);
+            // Set a static image on error
+            mainImage.src = "https://placehold.co/600x600/ffdddd/cc0000?text=Error+Loading+Image";
+        }
+
+        // --- Core Fetching Logic (Consolidated AI Generation) ---
+
+        // Generates a cartoon pet using the Imagen API based on the prompt
+        async function fetchCartoonPet(prompt, petType) {
+            setLoadingState(true);
+            const payload = { 
+                instances: { prompt: prompt }, 
+                parameters: { "sampleCount": 1, "aspectRatio": "1:1" } 
+            };
+
+            try {
+                const fetcher = async () => {
+                    const response = await fetch(IMAGE_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || response.statusText}`);
+                    }
+                    return response;
+                };
+
+                const response = await runWithExponentialBackoff(fetcher);
+                const result = await response.json();
+                
+                let base64Data = result.predictions?.[0]?.bytesBase64Encoded;
+                
+                if (base64Data) {
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+                    mainImage.src = imageUrl;
+                } else {
+                    displayError(`No ${petType} image data received from the AI model.`);
+                }
+
+            } catch (err) {
+                displayError(`Could not generate a cartoon ${petType}: ${err.message}`);
+            }
+        }
+
+
+        // --- UI Logic ---
+
+        // Handles switching between the four views
+        function switchView(view) {
+            currentView = view;
+            
+            // Update tabs active state
+            tabButtons.forEach(btn => {
+                btn.classList.remove('tab-active');
+                if (btn.dataset.view === view) {
+                    btn.classList.add('tab-active');
+                }
+            });
+
+            // --- New: Handle Emotion Selector Visibility ---
+            const isCatCartoon = view === 'cartoon-cat';
+            emotionSelector.classList.toggle('hidden', !isCatCartoon);
+            // ---------------------------------------------
+
+            // Determine pet type for UI text
+            let petType = '';
+            if (view.includes('cat')) petType = 'Cat';
+            else if (view.includes('dog')) petType = 'Dog';
+            else if (view.includes('bird')) petType = 'Bird';
+            else if (view.includes('rabbit')) petType = 'Rabbit';
+            
+            buttonText.textContent = `Generate New Cartoon ${petType}`;
+            subTitle.textContent = `Generate a unique ${petType.toLowerCase()} using AI.`;
+            
+            // Load a new image for the selected view
+            handleGenerateClick();
+        }
+
+        // Determines the prompt and calls the generation function
+        function handleGenerateClick() {
+            let prompt = '';
+            let petType = '';
+
+            switch (currentView) {
+                case 'cartoon-cat':
+                    petType = 'Cat';
+                    // --- New: Read selected emotion and modify prompt ---
+                    const selectedEmotion = document.querySelector('input[name="cat-emotion"]:checked')?.value || 'happy';
+                    
+                    // The prompt is constructed to clearly ask for the specific emotion and expression.
+                    prompt = `A high-quality, vibrant, and unique cartoon style image of a cute cat looking very ${selectedEmotion}, with a ${selectedEmotion} expression, full body shot, detailed digital art, simple background, 4k.`;
+                    // ---------------------------------------------------
+                    break;
+                case 'cartoon-dog':
+                    petType = 'Dog';
+                    prompt = "A high-quality, vibrant, and unique cartoon style image of a happy dog, sitting, full body shot, detailed digital art, simple background, 4k.";
+                    break;
+                case 'cartoon-bird':
+                    petType = 'Bird';
+                    prompt = "A high-quality, vibrant, and unique cartoon style image of a brightly colored bird, perched, detailed digital art, simple background, 4k.";
+                    break;
+                case 'cartoon-rabbit':
+                    petType = 'Rabbit';
+                    prompt = "A high-quality, vibrant, and unique cartoon style image of a cute rabbit, sitting, detailed digital art, grassy background, 4k.";
+                    break;
+                default:
+                    console.error("Invalid view selected:", currentView);
+                    return;
+            }
+            fetchCartoonPet(prompt, petType);
+        }
+
+        // Event listener for when the image successfully loads (Fades in the image)
+        mainImage.addEventListener('load', () => {
+            setLoadingState(false);
+            mainImage.classList.remove('image-loading');
+            mainImage.classList.add('image-fade-in');
+        });
+
+        // Event listener for if the image fails to load
+        mainImage.addEventListener('error', () => {
+            displayError("The generated image failed to display. Please try again.");
+        });
+        
+        // --- New: Event listener for emotion changes to trigger a new image immediately ---
+        emotionSelector.addEventListener('change', (event) => {
+            if (event.target.name === 'cat-emotion') {
+                if (currentView === 'cartoon-cat') {
+                    handleGenerateClick();
+                }
+            }
+        });
+
+        // Event listeners for tabs
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                switchView(button.dataset.view);
+            });
+        });
+
+        // Event listener for the main button
+        generateButton.addEventListener('click', handleGenerateClick);
+
+        // Initial setup: Load the first cartoon cat on page load
+        window.onload = () => switchView('cartoon-cat');
+
+    </script>
+
+</body>
+</html>
